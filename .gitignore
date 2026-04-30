@@ -5,3 +5,5 @@ __pycache__/
 venv/
 .DS_Store
 node_modules/
+nginx-lab/nginx/logs/*.log
+nginx-lab/nginx/certs/*.key
