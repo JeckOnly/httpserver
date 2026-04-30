@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="360" viewBox="0 0 720 360" role="img" aria-labelledby="title desc">
+  <title id="title">Nginx Lab 请求拓扑</title>
+  <desc id="desc">浏览器请求进入 Nginx，静态文件直接返回，API 请求进入 backend-a 池，Admin 请求进入 backend-b。</desc>
+  <rect width="720" height="360" fill="#ffffff"/>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L9,3 z" fill="#3b556f"/>
+    </marker>
+    <filter id="shadow" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#17202a" flood-opacity="0.12"/>
+    </filter>
+  </defs>
+  <style>
+    .box { fill: #f8fafc; stroke: #d8dee9; stroke-width: 2; filter: url(#shadow); }
+    .nginx { fill: #e8f7f3; stroke: #0f766e; }
+    .api { fill: #eef2ff; stroke: #4f46e5; }
+    .admin { fill: #fff7ed; stroke: #ea580c; }
+    .label { fill: #17202a; font: 700 22px system-ui, sans-serif; }
+    .small { fill: #5d6d7e; font: 14px system-ui, sans-serif; }
+    .path { fill: none; stroke: #3b556f; stroke-width: 3; marker-end: url(#arrow); }
+  </style>
+  <rect class="box" x="36" y="132" width="142" height="82" rx="8"/>
+  <text class="label" x="72" y="166">Browser</text>
+  <text class="small" x="66" y="190">localhost</text>
+  <rect class="box nginx" x="286" y="118" width="150" height="110" rx="8"/>
+  <text class="label" x="322" y="164">Nginx</text>
+  <text class="small" x="313" y="190">80 / 443</text>
+  <rect class="box" x="536" y="36" width="146" height="72" rx="8"/>
+  <text class="label" x="574" y="78">Static</text>
+  <rect class="box api" x="536" y="144" width="146" height="72" rx="8"/>
+  <text class="label" x="563" y="178">API Pool</text>
+  <text class="small" x="554" y="198">a-1 / a-2</text>
+  <rect class="box admin" x="536" y="252" width="146" height="72" rx="8"/>
+  <text class="label" x="566" y="294">Admin</text>
+  <path class="path" d="M178 173 H274"/>
+  <path class="path" d="M436 146 C474 126 488 82 526 72"/>
+  <path class="path" d="M436 176 H526"/>
+  <path class="path" d="M436 208 C474 230 488 276 526 288"/>
+  <text class="small" x="202" y="158">HTTPS</text>
+  <text class="small" x="458" y="108">/assets</text>
+  <text class="small" x="462" y="166">/api</text>
+  <text class="small" x="452" y="254">/admin</text>
+</svg>

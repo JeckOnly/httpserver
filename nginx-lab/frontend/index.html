@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Nginx Lab</title>
+    <link rel="stylesheet" href="/assets/styles.css">
+  </head>
+  <body>
+    <main class="shell">
+      <section class="hero" aria-labelledby="page-title">
+        <div>
+          <p class="eyebrow">Docker Compose / Nginx / HTTPS / Proxy</p>
+          <h1 id="page-title">Nginx 本地实验台</h1>
+          <p class="lead">这个页面由 Nginx 托管，按钮会请求同源路径 <code>/api/hello</code>，再由 Nginx 代理到 backend-a 负载均衡池。</p>
+        </div>
+        <img class="topology" src="/assets/topology.svg" alt="浏览器请求经过 Nginx 转发到前端、API 和 Admin 后端的拓扑图">
+      </section>
+
+      <section class="panel" aria-labelledby="api-title">
+        <div class="panel-header">
+          <div>
+            <h2 id="api-title">API 响应</h2>
+            <p>多点击几次，可以观察 instance 在 backend-a-1 和 backend-a-2 之间切换。</p>
+          </div>
+          <button id="load-api" type="button">调用 /api/hello</button>
+        </div>
+        <pre id="api-output">等待请求...</pre>
+      </section>
+
+      <section class="grid" aria-label="实验入口">
+        <a class="tile" href="/api/hello">
+          <span>API</span>
+          <strong>/api/hello</strong>
+        </a>
+        <a class="tile" href="/admin/dashboard">
+          <span>Admin</span>
+          <strong>/admin/dashboard</strong>
+        </a>
+        <a class="tile" href="/assets/app.js">
+          <span>Static</span>
+          <strong>/assets/app.js</strong>
+        </a>
+      </section>
+    </main>
+
+    <script src="/assets/app.js"></script>
+  </body>
+</html>

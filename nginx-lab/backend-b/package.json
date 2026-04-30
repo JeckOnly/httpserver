@@ -1,0 +1,13 @@
+{
+  "name": "nginx-lab-backend-b",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Backend B admin service for nginx-lab path routing experiments.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "4.18.3"
+  }
+}

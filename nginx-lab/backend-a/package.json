@@ -1,0 +1,13 @@
+{
+  "name": "nginx-lab-backend-a",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Backend A service for nginx-lab reverse proxy and load balancing experiments.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "4.18.3"
+  }
+}

@@ -1,0 +1,83 @@
+services:
+  nginx:
+    image: nginx:1.29-alpine
+    container_name: nginx-lab-nginx
+    ports:
+      - "8080:80"
+      - "8443:443"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./nginx/conf.d:/etc/nginx/conf.d:ro
+      - ./nginx/certs:/etc/nginx/certs:ro
+      - ./frontend:/usr/share/nginx/html:ro
+      - ./nginx/logs:/var/log/nginx
+    depends_on:
+      backend-a-1:
+        condition: service_healthy
+      backend-a-2:
+        condition: service_healthy
+      backend-b:
+        condition: service_healthy
+    networks:
+      - nginx-lab-net
+
+  backend-a-1:
+    build:
+      context: ./backend-a
+    container_name: nginx-lab-backend-a-1
+    environment:
+      SERVICE_NAME: backend-a
+      INSTANCE_NAME: backend-a-1
+      PORT: "3000"
+    expose:
+      - "3000"
+    healthcheck:
+      test: ["CMD-SHELL", "node -e \"fetch('http://127.0.0.1:3000/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))\""]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 5s
+    networks:
+      - nginx-lab-net
+
+  backend-a-2:
+    build:
+      context: ./backend-a
+    container_name: nginx-lab-backend-a-2
+    environment:
+      SERVICE_NAME: backend-a
+      INSTANCE_NAME: backend-a-2
+      PORT: "3000"
+    expose:
+      - "3000"
+    healthcheck:
+      test: ["CMD-SHELL", "node -e \"fetch('http://127.0.0.1:3000/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))\""]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 5s
+    networks:
+      - nginx-lab-net
+
+  backend-b:
+    build:
+      context: ./backend-b
+    container_name: nginx-lab-backend-b
+    environment:
+      SERVICE_NAME: backend-b
+      INSTANCE_NAME: backend-b
+      PORT: "3000"
+    expose:
+      - "3000"
+    healthcheck:
+      test: ["CMD-SHELL", "node -e \"fetch('http://127.0.0.1:3000/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))\""]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 5s
+    networks:
+      - nginx-lab-net
+
+networks:
+  nginx-lab-net:
+    driver: bridge
