@@ -1,0 +1,1 @@
+Nginx 先通过 auth_request 向 /auth/verify 询问身份，再决定是否把这段受保护内容返回给你。

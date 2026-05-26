@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Nginx Lab</title>
-    <link rel="stylesheet" href="/assets/styles.css">
+    <link rel="stylesheet" href="/assets/styles.css?v=auth-lab-20260526">
   </head>
   <body>
     <main class="shell">
@@ -14,7 +14,7 @@
           <h1 id="page-title">Nginx 本地实验台</h1>
           <p class="lead">这个页面由 Nginx 托管，按钮会请求同源路径 <code>/api/hello</code>，再由 Nginx 代理到 backend-a 负载均衡池。</p>
         </div>
-        <img class="topology" src="/assets/topology.svg" alt="浏览器请求经过 Nginx 转发到前端、API 和 Admin 后端的拓扑图">
+        <img class="topology" src="/assets/topology.svg?v=auth-lab-20260526" alt="浏览器请求经过 Nginx 转发到前端、API 和 Admin 后端的拓扑图">
       </section>
 
       <section class="panel" aria-labelledby="api-title">
@@ -28,6 +28,61 @@
         <pre id="api-output">等待请求...</pre>
       </section>
 
+      <section class="panel auth-panel" aria-labelledby="auth-title">
+        <div class="panel-header">
+          <div>
+            <h2 id="auth-title">学习登录模块</h2>
+            <p>试试 <code>session cookie</code> 和 <code>Bearer JWT</code> 的区别，再请求 <code>/auth/me</code>、<code>/auth/protected</code> 和受 Nginx 保护的 <code>/secure-note</code>。</p>
+          </div>
+          <div class="auth-status-card" aria-live="polite">
+            <strong id="auth-state-label">未登录</strong>
+            <p id="auth-state-detail">当前页面里还没有可用的 token 或 session 结果。</p>
+          </div>
+        </div>
+        <div class="auth-layout">
+          <form id="login-form" class="auth-form">
+            <label class="field">
+              <span>登录模式</span>
+              <select id="auth-mode" name="mode">
+                <option value="bearer">Bearer JWT</option>
+                <option value="session">Session Cookie</option>
+              </select>
+            </label>
+
+            <label class="field">
+              <span>用户名</span>
+              <input id="username" name="username" type="text" value="alice" autocomplete="username">
+            </label>
+
+            <label class="field">
+              <span>密码</span>
+              <input id="password" name="password" type="password" value="alice123" autocomplete="current-password">
+            </label>
+
+            <div class="demo-note">
+              <strong>Demo 账号</strong>
+              <p><code>alice / alice123</code> 是普通用户，<code>admin / admin123</code> 是管理员。</p>
+              <p>这个实验会把密码写在页面上，只适合本地学习，真实系统绝不能这样做。</p>
+            </div>
+
+            <div class="button-row">
+              <button id="login-button" type="submit">登录</button>
+              <button id="logout" type="button" class="ghost-button">登出</button>
+            </div>
+
+            <div class="button-row wrap-row">
+              <button id="load-me" type="button" class="secondary-button">调用 /auth/me</button>
+              <button id="load-protected" type="button" class="secondary-button">调用 /auth/protected</button>
+              <button id="load-secure-note" type="button" class="secondary-button">读取 /secure-note</button>
+            </div>
+
+            <p class="hint">提示：直接点浏览器地址栏访问 <code>/secure-note</code> 时，只会自动带 cookie，不会自动带 Bearer token。</p>
+          </form>
+
+          <pre id="auth-output">等待登录实验...</pre>
+        </div>
+      </section>
+
       <section class="grid" aria-label="实验入口">
         <a class="tile" href="/api/hello">
           <span>API</span>
@@ -37,13 +92,21 @@
           <span>Admin</span>
           <strong>/admin/dashboard</strong>
         </a>
-        <a class="tile" href="/assets/app.js">
+        <a class="tile" href="/auth/">
+          <span>Auth</span>
+          <strong>/auth/</strong>
+        </a>
+        <a class="tile" href="/secure-note">
+          <span>Protected</span>
+          <strong>/secure-note</strong>
+        </a>
+        <a class="tile" href="/assets/app.js?v=auth-lab-20260526-3">
           <span>Static</span>
           <strong>/assets/app.js</strong>
         </a>
       </section>
     </main>
 
-    <script src="/assets/app.js"></script>
+    <script src="/assets/app.js?v=auth-lab-20260526-3"></script>
   </body>
 </html>

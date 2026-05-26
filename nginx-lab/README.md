@@ -14,6 +14,8 @@
 6. Nginx 对 `/api/` 做简单轮询负载均衡
 7. Nginx 配置 gzip、静态资源缓存头、请求日志
 8. 使用 curl 验证每个功能
+9. 体验 `session cookie` 和 `Bearer JWT` 两种常见登录方式
+10. 观察 Nginx 用 `auth_request` 保护静态资源
 
 ## 项目结构和每个文件的作用
 
@@ -31,6 +33,7 @@ nginx-lab/
       .gitkeep
   frontend/
     index.html
+    secure-note.txt
     assets/
       app.js
       styles.css
@@ -43,19 +46,24 @@ nginx-lab/
     Dockerfile
     package.json
     server.js
+  backend-auth/
+    Dockerfile
+    package.json
+    server.js
   README.md
 ```
 
 | 文件 | 作用 |
 | --- | --- |
-| `docker-compose.yml` | 编排 1 个 Nginx 容器、2 个 backend-a 实例、1 个 backend-b 实例，并映射宿主机端口 `8080` 和 `8443`。 |
+| `docker-compose.yml` | 编排 1 个 Nginx 容器、2 个 backend-a 实例、1 个 backend-b 实例、1 个 backend-auth 实例，并映射宿主机端口 `8080` 和 `8443`。 |
 | `nginx/nginx.conf` | Nginx 主配置，包含 worker、日志格式、gzip、Docker DNS resolver、加载 `conf.d`。 |
-| `nginx/conf.d/default.conf` | 站点配置，包含 HTTP 跳 HTTPS、HTTPS 证书、静态文件、反向代理、路径转发、负载均衡。 |
+| `nginx/conf.d/default.conf` | 站点配置，包含 HTTP 跳 HTTPS、HTTPS 证书、静态文件、反向代理、路径转发、负载均衡，以及 `auth_request` 鉴权示例。 |
 | `nginx/certs/localhost.crt` | 本地 HTTPS 自签名证书，证书 SAN 包含 `localhost` 和 `127.0.0.1`。 |
 | `nginx/certs/localhost.key` | 本地 HTTPS 私钥，只用于这个实验项目。生产环境不要把私钥提交到仓库。 |
 | `nginx/logs/.gitkeep` | 保留日志目录；容器运行后会写入 `access.log`、`http_access.log`、`https_access.log`、`error.log`。 |
-| `frontend/index.html` | Nginx 托管的首页，页面会调用 `/api/hello` 并显示返回 JSON。 |
-| `frontend/assets/app.js` | 前端请求 `/api/hello` 的脚本，会显示响应头和后端实例信息。 |
+| `frontend/index.html` | Nginx 托管的首页，现在同时提供 API 面板和登录实验面板。 |
+| `frontend/secure-note.txt` | 一个由 Nginx 保护的静态文本，只有通过 `auth_request` 鉴权后才会返回。 |
+| `frontend/assets/app.js` | 前端请求 `/api/hello` 和 `/auth/*` 的脚本，会显示响应头、后端实例和登录状态。 |
 | `frontend/assets/styles.css` | 页面样式文件，用来验证静态资源缓存头和 gzip。 |
 | `frontend/assets/topology.svg` | 请求拓扑图，用来观察静态资源托管。 |
 | `backend-a/Dockerfile` | backend-a 的 Node.js Express 镜像构建文件。 |
@@ -64,6 +72,9 @@ nginx-lab/
 | `backend-b/Dockerfile` | backend-b 的 Node.js Express 镜像构建文件。 |
 | `backend-b/package.json` | backend-b 的依赖和启动脚本。 |
 | `backend-b/server.js` | backend-b admin 服务，处理 `/admin/` 转发后的请求。 |
+| `backend-auth/Dockerfile` | backend-auth 的 Node.js Express 镜像构建文件。 |
+| `backend-auth/package.json` | backend-auth 的依赖和启动脚本。 |
+| `backend-auth/server.js` | 登录实验服务，提供 `/login`、`/me`、`/protected`、`/logout`、`/verify`。 |
 
 ## 如何启动
 
@@ -93,6 +104,97 @@ https://localhost:8443
 ```
 
 浏览器访问 `https://localhost:8443` 时会提示证书不受信任，这是自签名证书的正常现象。curl 测试时使用 `-k` 跳过本地证书信任校验。
+
+首页新增了一个“学习登录模块”，你也可以直接访问：
+
+```text
+https://localhost:8443/auth/
+https://localhost:8443/secure-note
+```
+
+`/auth/` 会显示本地实验用的 demo 账号和接口列表；`/secure-note` 是由 Nginx 自己保护的静态资源，必须先登录。
+
+## 学习登录模块
+
+这个模块故意把两种常见登录设计放在同一套实验里：
+
+1. `session cookie`
+2. `Bearer JWT`
+
+你可以在首页的表单里切换登录模式，也可以用 curl 自己走一遍。
+
+### Demo 账号
+
+只用于本地学习：
+
+```text
+alice / alice123
+admin / admin123
+```
+
+真实系统绝不能把明文密码写在页面或接口里，这里只是为了降低学习门槛。
+
+### Session Cookie 流程
+
+登录并把 cookie 保存到本地文件：
+
+```bash
+curl -k -c cookies.txt \
+  -H 'Content-Type: application/json' \
+  -d '{"username":"alice","password":"alice123","mode":"session"}' \
+  https://localhost:8443/auth/login
+```
+
+随后访问当前用户信息：
+
+```bash
+curl -k -b cookies.txt https://localhost:8443/auth/me
+```
+
+再访问一个由 Nginx 保护的静态资源：
+
+```bash
+curl -k -b cookies.txt https://localhost:8443/secure-note
+```
+
+观察点：
+
+1. 登录响应里会有 `Set-Cookie`
+2. 后续请求不需要自己拼 `Authorization`
+3. 浏览器会自动带 cookie，但前端 JS 读不到 `HttpOnly` cookie
+
+### Bearer JWT 流程
+
+登录并取出 `accessToken`：
+
+```bash
+curl -k \
+  -H 'Content-Type: application/json' \
+  -d '{"username":"alice","password":"alice123","mode":"bearer"}' \
+  https://localhost:8443/auth/login
+```
+
+把返回 JSON 里的 `accessToken` 填到下面命令：
+
+```bash
+curl -k \
+  -H "Authorization: Bearer <accessToken>" \
+  https://localhost:8443/auth/me
+```
+
+Bearer token 也可以让你通过 Nginx 的静态资源保护：
+
+```bash
+curl -k \
+  -H "Authorization: Bearer <accessToken>" \
+  https://localhost:8443/secure-note
+```
+
+观察点：
+
+1. `Authorization: Bearer <token>` 是客户端手动带上的
+2. JWT 的 payload 在登录响应里会一并返回，便于学习它的结构
+3. 在这个实验里，Bearer “登出”主要依赖客户端删除 token；这就是无状态 token 的典型特点
 
 ## 如何停止
 
@@ -131,7 +233,7 @@ docker compose logs -f nginx
 只看后端：
 
 ```bash
-docker compose logs -f backend-a-1 backend-a-2 backend-b
+docker compose logs -f backend-a-1 backend-a-2 backend-b backend-auth
 ```
 
 查看 Nginx 写到宿主机目录的访问日志：
@@ -1193,4 +1295,3 @@ docker compose exec backend-b node -e "fetch('http://127.0.0.1:3000/health').the
 | 限流和熔断 | 本实验没有配置 `limit_req` 或主动熔断。 |
 | 后端健康摘除 | 本实验依赖 Docker healthcheck 启动顺序，Nginx upstream 未配置高级健康检查。 |
 | 静态资源 hash | 本实验用 1 小时缓存，生产常配合 hash 文件名使用更长缓存。 |
-

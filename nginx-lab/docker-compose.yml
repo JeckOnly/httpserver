@@ -18,6 +18,8 @@ services:
         condition: service_healthy
       backend-b:
         condition: service_healthy
+      backend-auth:
+        condition: service_healthy
     networks:
       - nginx-lab-net
 
@@ -67,6 +69,28 @@ services:
       SERVICE_NAME: backend-b
       INSTANCE_NAME: backend-b
       PORT: "3000"
+    expose:
+      - "3000"
+    healthcheck:
+      test: ["CMD-SHELL", "node -e \"fetch('http://127.0.0.1:3000/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))\""]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 5s
+    networks:
+      - nginx-lab-net
+
+  backend-auth:
+    build:
+      context: ./backend-auth
+    container_name: nginx-lab-backend-auth
+    environment:
+      SERVICE_NAME: backend-auth
+      INSTANCE_NAME: backend-auth
+      PORT: "3000"
+      JWT_SECRET: nginx-lab-dev-secret
+      ACCESS_TOKEN_TTL_SECONDS: "900"
+      SESSION_TTL_MS: "1800000"
     expose:
       - "3000"
     healthcheck:
